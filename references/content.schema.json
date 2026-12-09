@@ -1,0 +1,510 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hwpx-template-delivery/content.schema.json",
+  "title": "content.json (hwpx-template-delivery)",
+  "description": "A JSON array of blocks in source reading order. Unknown extra fields are allowed (they are ignored by the build) but known fields are typed. Human description: references/content-schema.md.",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/block"
+  },
+  "$defs": {
+    "text": {
+      "type": "string"
+    },
+    "nullable_text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "bbox": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "page_break_hint",
+            "chapter_title",
+            "toc_item",
+            "heading",
+            "bullet",
+            "paragraph",
+            "note",
+            "table",
+            "chart"
+          ]
+        },
+        "source_page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_bbox": {
+          "$ref": "#/$defs/bbox"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "page_break_hint"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/page_break_hint"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "chapter_title"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/chapter_title"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "toc_item"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/toc_item"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "heading"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/heading"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bullet"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/bullet"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "paragraph"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/text_block"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "note"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/text_block"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "table"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/table"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "chart"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/chart"
+          }
+        }
+      ]
+    },
+    "page_break_hint": {
+      "required": [
+        "page"
+      ],
+      "properties": {
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "printed_page": {
+          "type": [
+            "string",
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "chapter_title": {
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "enum": [
+            "cover",
+            "running_title_on_body_start"
+          ]
+        }
+      }
+    },
+    "toc_item": {
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_page": {
+          "type": [
+            "string",
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "heading": {
+      "required": [
+        "level",
+        "text"
+      ],
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "marker": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "bullet": {
+      "required": [
+        "level",
+        "text"
+      ],
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "marker": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "text_block": {
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "merge": {
+      "type": "object",
+      "required": [
+        "r",
+        "c",
+        "rowspan",
+        "colspan"
+      ],
+      "properties": {
+        "r": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "c": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rowspan": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "colspan": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "table": {
+      "required": [
+        "rows"
+      ],
+      "properties": {
+        "caption": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "caption_position": {
+          "enum": [
+            "above",
+            "below",
+            "none"
+          ]
+        },
+        "header_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repeated_header_rows": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "merges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/merge"
+          }
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "series": {
+      "type": "object",
+      "required": [
+        "name",
+        "values"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "chart": {
+      "required": [
+        "caption",
+        "chart_type",
+        "categories",
+        "series"
+      ],
+      "properties": {
+        "caption": {
+          "type": "string"
+        },
+        "caption_position": {
+          "enum": [
+            "above",
+            "below",
+            "none"
+          ]
+        },
+        "chart_type": {
+          "enum": [
+            "bar",
+            "horizontal_bar",
+            "stacked_bar",
+            "horizontal_stacked_bar",
+            "line",
+            "area",
+            "pie",
+            "doughnut",
+            "radar",
+            "scatter",
+            "combo",
+            "unknown"
+          ]
+        },
+        "orientation": {
+          "enum": [
+            "vertical",
+            "horizontal"
+          ]
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/series"
+          }
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "base": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "duplicates_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "legend_order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "value_source": {
+          "type": "string"
+        },
+        "crop": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "storage": {
+          "type": "string"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
